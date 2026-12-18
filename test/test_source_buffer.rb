@@ -128,6 +128,51 @@ class TestSourceBuffer < Minitest::Test
     end
   end
 
+  def test_multibyte_lines
+    @buffer.source = "あ\nいう\n\nx"
+
+    assert_equal [1, 0], @buffer.decompose_position(0)
+    assert_equal [1, 1], @buffer.decompose_position(1)
+    assert_equal [2, 0], @buffer.decompose_position(2)
+    assert_equal [2, 2], @buffer.decompose_position(4)
+    assert_equal [3, 0], @buffer.decompose_position(5)
+    assert_equal [4, 0], @buffer.decompose_position(6)
+    assert_equal [4, 1], @buffer.decompose_position(7)
+    assert_equal 4, @buffer.line_for_position(6)
+    assert_equal 1, @buffer.column_for_position(7)
+    assert_equal 4, @buffer.last_line
+
+    assert_equal 'あ', @buffer.line_range(1).source
+    assert_equal 'いう', @buffer.line_range(2).source
+    assert_equal '', @buffer.line_range(3).source
+    assert_equal 'x', @buffer.line_range(4).source
+    assert_raises IndexError do
+      @buffer.line_range(5)
+    end
+  end
+
+  def test_multibyte_lines_trailing_newline
+    @buffer.source = "あ\r\nい\n"
+
+    assert_equal "あ\nい\n", @buffer.source
+    assert_equal [2, 0], @buffer.decompose_position(2)
+    assert_equal [3, 0], @buffer.decompose_position(4)
+    assert_equal 3, @buffer.last_line
+    assert_equal 'い', @buffer.line_range(2).source
+    assert_equal '', @buffer.line_range(3).source
+  end
+
+  def test_empty_source_lines
+    @buffer.source = ''
+
+    assert_equal [1, 0], @buffer.decompose_position(0)
+    assert_equal 1, @buffer.last_line
+    assert_equal '', @buffer.line_range(1).source
+    assert_raises IndexError do
+      @buffer.line_range(2)
+    end
+  end
+
   def test_source_range
     @buffer = Parser::Source::Buffer.new('(string)', 5)
 

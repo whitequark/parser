@@ -326,12 +326,22 @@ module Parser
 
       private
 
+      UTF_32LE_NEWLINE = "\n".encode(Encoding::UTF_32LE).freeze
+      private_constant :UTF_32LE_NEWLINE
+
       # @returns [0, line_begin_of_line_1, ..., source.size + 1]
       def line_begins
         @line_begins ||= begin
+          # Search the fixed-width copy to keep String#index O(1) per call
+          if @slice_source.nil?
+            source, newline = @source, "\n".freeze
+          else
+            source, newline = @slice_source, UTF_32LE_NEWLINE
+          end
+
           begins = [0]
           index = 0
-          while index = @source.index("\n".freeze, index)
+          while index = source.index(newline, index)
             index += 1
             begins << index
           end
