@@ -342,6 +342,17 @@ class TestSourceTreeRewriterImport < Minitest::Test
     assert_equal 'pu[**s]([:h]e[**l]o[, ]:world)', @rewriter.process
   end
 
+  def test_import_preserves_text_between_overlapping_deletions
+    @buf = Parser::Source::Buffer.new('(example)', source: '( x )')
+    spaces = Parser::Source::TreeRewriter.new(@buf)
+    spaces.remove(range(1...2)).remove(range(3...4))
+
+    rewriter = Parser::Source::TreeRewriter.new(@buf)
+    rewriter.import!(spaces)
+    rewriter.remove(range(0...2)).remove(range(3...5))
+    assert_equal 'x', rewriter.process
+  end
+
   def test_import_with_invalid_offset
     @rewriter.wrap(@ll, '[', ']')
     m = @rewriter.dup.import!(@rewriter, offset: -@ll.begin_pos)

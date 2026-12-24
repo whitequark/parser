@@ -31,6 +31,13 @@ module Parser
         do_combine(action)
       end
 
+      # The span between the first and last edits is only for bounds checking.
+      # Combining it as an action could fuse the gaps into a crossing deletion.
+      def import_children(root, offset)
+        moved = root.children.map { |child| child.moved(@range.source_buffer, offset) }
+        empty? ? with(children: moved) : combine_children(moved)
+      end
+
       def empty?
         @insert_before.empty? &&
           @insert_after.empty? &&
@@ -60,19 +67,10 @@ module Parser
       end
 
       ##
-      # A root action has its range set to the whole source range, even
-      # though it typically does not act on that range.
-      # This method returns the action as if it was a child action with
-      # its range contracted.
-      # @return [Action]
-      def contract
-        raise 'Empty actions can not be contracted' if empty?
-        return self if insertion?
-        range = @range.with(
-          begin_pos: children.first.range.begin_pos,
-          end_pos: children.last.range.end_pos,
-        )
-        with(range: range)
+      # The smallest range covering all edits in a non-empty root action.
+      # @return [Range]
+      def contracted_range
+        children.first.range.join(children.last.range)
       end
 
       ##
