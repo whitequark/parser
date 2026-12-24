@@ -168,17 +168,16 @@ module Parser
       def import!(foreign_rewriter, offset: 0)
         return self if foreign_rewriter.empty?
 
-        contracted = foreign_rewriter.action_root.contract
+        root = foreign_rewriter.action_root
+        contracted = root.contracted_range
         merge_effective_range = ::Parser::Source::Range.new(
           @source_buffer,
-          contracted.range.begin_pos + offset,
-          contracted.range.end_pos + offset,
+          contracted.begin_pos + offset,
+          contracted.end_pos + offset,
         )
         check_range_validity(merge_effective_range)
 
-        merge_with = contracted.moved(@source_buffer, offset)
-
-        @action_root = @action_root.combine(merge_with)
+        @action_root = @action_root.import_children(root, offset)
         self
       end
 
