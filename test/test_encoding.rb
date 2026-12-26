@@ -34,6 +34,17 @@ class TestEncoding < Minitest::Test
     assert_equal Encoding::KOI8_R, recognize("# coding:KoI8-r\nfoobar")
   end
 
+  def test_case_insensitive_key
+    assert_equal Encoding::KOI8_R, recognize("# Encoding: koi8-r\nfoobar")
+    assert_equal Encoding::KOI8_R, recognize("# CODING: koi8-r\nfoobar")
+    assert_equal Encoding::KOI8_R, recognize("# -*- Coding: koi8-r -*-\nfoobar")
+  end
+
+  def test_case_insensitive_suffix
+    assert_equal Encoding::UTF_8, recognize('# coding: utf-8-UNIX')
+    assert_equal Encoding::UTF_8, recognize('# coding: utf-8-Dos')
+  end
+
   def test_space
     assert_equal Encoding::KOI8_R, recognize("# coding : koi8-r\nfoobar")
   end

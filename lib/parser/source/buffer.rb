@@ -39,7 +39,7 @@ module Parser
           |
             ([A-Za-z0-9_-]+)
           )
-        /x
+        /xi
 
       ##
       # Try to recognize encoding of `string` as Ruby would, i.e. by looking for
