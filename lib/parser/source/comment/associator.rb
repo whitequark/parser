@@ -218,12 +218,9 @@ module Parser
         end
 
         # Skip magic comments.
-        if @current_comment && @current_comment.text =~ MAGIC_COMMENT_RE
-          advance_comment
-        end
-
-        # Skip encoding line.
-        if @current_comment && @current_comment.text =~ Buffer::ENCODING_RE
+        while @current_comment &&
+              (@current_comment.text =~ MAGIC_COMMENT_RE ||
+               @current_comment.text =~ Buffer::ENCODING_RE)
           advance_comment
         end
       end
