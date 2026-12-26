@@ -324,6 +324,29 @@ end
     assert_equal 0, associations.size
   end
 
+  def test_associate_encoding_then_frozen_string_literal
+    _ast, associations = associate(<<-END)
+# encoding: utf-8
+# frozen_string_literal: true
+class Foo
+end
+    END
+
+    assert_equal 0, associations.size
+  end
+
+  def test_associate_multiple_magic_comment_lines
+    _ast, associations = associate(<<-END)
+#!ruby
+# frozen_string_literal: true
+# warn_indent: true
+class Foo
+end
+    END
+
+    assert_equal 0, associations.size
+  end
+
   def test_associate_no_comments
     _ast, associations = associate(<<-END)
 class Foo
