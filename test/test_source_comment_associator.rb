@@ -304,6 +304,26 @@ end
     assert_equal 0, associations.size
   end
 
+  def test_associate_shareable_constant_value
+    _ast, associations = associate(<<-END)
+# shareable_constant_value: literal
+class Foo
+end
+    END
+
+    assert_equal 0, associations.size
+  end
+
+  def test_associate_shareable_constant_value_dash_star_dash
+    _ast, associations = associate(<<-END)
+# -*- shareable_constant_value: literal -*-
+class Foo
+end
+    END
+
+    assert_equal 0, associations.size
+  end
+
   def test_associate_multiple
     _ast, associations = associate(<<-END)
 # frozen_string_literal: true; warn_indent: true
