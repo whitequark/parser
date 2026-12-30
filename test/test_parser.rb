@@ -224,6 +224,39 @@ class TestParser < Minitest::Test
       %q{"#@a #@@a #$a"})
   end
 
+  def test_string_dvar_dash_digit
+    %w(#$-0 #$-1 #$-9).each do |value|
+      assert_parses(
+        s(:str, value),
+        %Q{"#{value}"},
+        %q{^ begin
+          |     ^ end
+          |~~~~~~ expression},
+        SINCE_1_9)
+    end
+
+    assert_parses(
+      s(:dstr, s(:gvar, :$-1)),
+      %q{"#$-1"},
+      %q{},
+      %w(1.8))
+
+    assert_parses(
+      s(:send, s(:str, '#'), :-, s(:int, 1)),
+      %q{%Q$#$-1},
+      %q{},
+      SINCE_1_9)
+  end
+
+  def test_string_dvar_and_explicit_global
+    assert_parses(
+      s(:dstr,
+        s(:gvar, :$-w),
+        s(:nth_ref, 1),
+        s(:begin, s(:gvar, :$-1))),
+      %q{"#$-w#$1#{$-1}"})
+  end
+
   def test_string_concat
     assert_parses(
       s(:dstr,

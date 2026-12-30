@@ -566,7 +566,7 @@ class Parser::LexerStrings
   global_var     = '$'
       ( bareword | digit+
       | [`'+~*$&?!@/\\;,.=:<>"] # `
-      | '-' c_alnum
+      | '-' c_alpha
       )
   ;
   # Ruby accepts (and fails on) variables with leading digit
@@ -815,14 +815,21 @@ class Parser::LexerStrings
 
   interp_var = '#' (
       global_var     % { interp_var_kind = :gvar }
+    | '$-' digit     % { interp_var_kind = version?(18) ? :gvar : nil }
     | class_var_v    % { interp_var_kind = :cvar }
     | instance_var_v % { interp_var_kind = :ivar }
   );
 
   action extend_interp_var {
     current_literal = literal
-    extend_interp_var(current_literal)
-    emit_interp_var(interp_var_kind)
+    if interp_var_kind
+      extend_interp_var(current_literal)
+      emit_interp_var(interp_var_kind)
+    else
+      # Only consume the '#' since '$' or '-' may close a percent literal.
+      current_literal.extend_string('#'.freeze, @ts, @ts + 1)
+      p = @ts
+    end
   }
 
   # Special case for Ruby > 2.7
